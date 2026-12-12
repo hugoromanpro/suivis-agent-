@@ -336,7 +336,7 @@ const pt=d=>{const m=d.match(/^(BUY|SELL) (.+?) prix ([\d.]+) stop ([\d.]+)(?: o
 function build(txt){
  const rows=parseCSV(txt);if(!rows.length||rows[0][0]!=="heure_utc"||rows[0][1]!=="evenement")return null;
  const ev=[],pass=[],sig=[],mk=[],P2=[];let ord=0,ref=0,ech=0,pau=0,gain=0,perte=0,nfer=0,per=0,vab=0;
- rows.slice(1).forEach(r=>{if(r.length<4)return;const t=new Date(r[0].replace(" ","T")+"Z");if(isNaN(t))return;const k=r[1],a=r[2],d=r[3],o={t,a,ty:"Observation",f:d,src:"Journal de l’agent (journal.csv)"},c0=Math.floor(t/1000/3600)*3600-3600;
+ rows.slice(1).forEach(r=>{if(r.length<4||r[1]==="DIAGNOSTIC")return;const t=new Date(r[0].replace(" ","T")+"Z");if(isNaN(t))return;const k=r[1],a=r[2],d=r[3],o={t,a,ty:"Observation",f:d,src:"Journal de l’agent (journal.csv)"},c0=Math.floor(t/1000/3600)*3600-3600;
   if(k==="PASSAGE"){const ps=d.split(" | "),h=ps.shift(),mo=(h.match(/mode=(\w+)/)||[])[1],so=+((h.match(/solde=([\d.]+)/)||[])[1]),ms=ps.map(p=>{const i=p.indexOf(": "),n=p.slice(0,i),x=p.slice(i+2),m=x.match(FL),c=m?m.slice(1,5):null;return{n,x,c,ok:c?c.filter(v=>v==="oui").length:null}});
    pass.push({t,mo,so,ms});o.a="";o.f=`Passage · ${mo==="demo"?"ordres démo":"propositions seulement"} · solde ${fe(so)} € · `+ms.map(m=>m.c?`${m.n} ${m.ok}/4`:`${m.n} ${m.x}`).join(" · ")}
   else if(k==="PROPOSITION"){o.ty="Proposition";const p=pt(d);if(p){sig.push({kind:"proposition",t,p});mk.push({n:a,c:c0,dir:p.dir,kind:"signal"});P2.push([a,FR[p.dir],p.sz||"—",fe(p.px),"Proposition · aucun ordre envoyé"])}}
@@ -344,7 +344,7 @@ function build(txt){
   else if(k==="REFUSE_PAR_SHIELD"){o.ty="Contrôle de risque";o.risk="Refusé";ref++;const x=d.split(" -> "),p=pt(x[0]);if(p){mk.push({n:a,c:c0,dir:p.dir,kind:"refus"});P2.push([a,FR[p.dir],"—",fe(p.px),"Refusé par Shield : "+(x[1]||"")])}}
   else if(k==="ORDRE_ECHEC"){o.ty="Erreur";ech++;const x=d.split(" -> "),p=pt(x[0]);if(p)P2.push([a,FR[p.dir],p.sz||"—",fe(p.px),"Échec : "+(x[1]||"")])}
   else if(k==="FERMEE"){o.ty="Fermeture";nfer++;const m=d.match(/estimee ([+-]\d+\.\d+)/);if(m){const v=+m[1];if(v>0)gain+=v;else perte+=v}}
-  else if(k==="STOP_REMONTE"){o.ty="Contrôle de risque";o.risk="Validé"}   else if(k==="SORTIE_TENDANCE"){o.ty="Fermeture";nfer++}   else if(k==="STOP_ECHEC"||k==="FERMETURE_ECHEC"){o.ty="Erreur";ech++}   else if(k==="ORDRE_TEST"){o.ty="Ordre simulé";o.exe="test manuel sur le compte démo"}   else if(k==="PAUSE"){o.ty="Arrêt";pau++}
+  else if(k==="STOP_REMONTE"){o.ty="Contrôle de risque";o.risk="Validé"}   else if(k==="SORTIE_TENDANCE"){o.ty="Fermeture";nfer++}   else if(k==="STOP_ECHEC"||k==="FERMETURE_ECHEC"){o.ty="Erreur";ech++}   else if(k==="ORDRE_TEST"){o.ty="Ordre simulé";o.exe="test manuel sur le compte démo";const q=d.match(/achat ([\d.]+) @ ([\d.]+) dealId (\S+)/);if(q){ord++;mk.push({n:a,c:c0,dir:"BUY",kind:"ordre"});P2.push([a,"Achat",q[1],fe(+q[2]),"Test manuel sur le compte démo · "+q[3]+" · à fermer dans Capital.com"])}}   else if(k==="PAUSE"){o.ty="Arrêt";pau++}
   else if(k==="ERREUR"||k==="DONNEES_PERIMEES"||k==="MARCHE_INTROUVABLE"||k==="VOLUME_ABSENT"){o.ty="Erreur";if(k==="DONNEES_PERIMEES")per++;if(k==="VOLUME_ABSENT")vab++}
   ev.push(o)});
  ev.sort((x,y)=>y.t-x.t);sig.sort((x,y)=>y.t-x.t);P2.reverse();
