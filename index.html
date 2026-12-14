@@ -163,7 +163,7 @@ footer{padding:6px 20px 28px;color:var(--mute);font-size:12px}
 .pil .s{font-size:10px;color:var(--mute);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .legend{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 20px;border-top:1px solid var(--line);font:500 11px var(--mono);color:var(--mute)}
 .legend i{font-style:normal;color:var(--dim)}.legend em{margin-left:auto;font-style:normal;color:var(--dim);font-family:var(--sans);font-size:11px}
-.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .sm{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;min-width:0}
 .sm:hover{border-color:var(--line2)}
 .smh{display:flex;flex-direction:column;gap:8px;padding:12px 14px;background:transparent;border:0;border-bottom:1px solid var(--line);cursor:pointer;text-align:left;width:100%}
@@ -290,7 +290,7 @@ const fmt=d=>d.toLocaleString("fr-FR",{timeZone:"Europe/Paris",dateStyle:"short"
 const hh=d=>d.toLocaleTimeString("fr-FR",{timeZone:"Europe/Paris",hour:"2-digit",minute:"2-digit"});
 const dd=d=>d.toLocaleDateString("fr-FR",{timeZone:"Europe/Paris",day:"2-digit",month:"2-digit"});
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const MARCHES=[["Bitcoin","BTC/USD","BITSTAMP:BTCUSD"],["Ethereum","ETH/USD","BITSTAMP:ETHUSD"],["Solana","SOL/USD","BITSTAMP:SOLUSD"],["Or","Or (XAU/USD)","TVC:GOLD"]];
+const MARCHES=[["Bitcoin","BTC/USD","BITSTAMP:BTCUSD"],["Ethereum","ETH/USD","BITSTAMP:ETHUSD"],["Solana","SOL/USD","BITSTAMP:SOLUSD"]];
 const BADGE={"Observation":["PASSAGE",""],"Proposition":["SIGNAL","sig"],"Ordre simulé":["ORDRE","ord"],"Contrôle de risque":["SHIELD","sh"],"Erreur":["ERREUR","err"],"Fermeture":["SORTIE","ord"],"Arrêt":["PAUSE","err"]};
 const TST=()=>R?R.ev.filter(e=>e.exe==='test manuel sur le compte démo').length:0;
 let R=null,SEL=0,FEEDN=120,LOADED=null;
