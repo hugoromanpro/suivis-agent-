@@ -73,6 +73,22 @@ main .sec{display:none}main .sec.on{display:flex}
 .notice{padding:12px 16px;border:1px solid rgba(244,188,79,.4);background:var(--amb-bg);border-radius:10px;color:var(--ink)}
 .notice b{color:var(--amb)}
 
+/* position en direct */
+.lv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:12px;padding:16px}
+.lc{background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:14px 16px;min-width:0}
+.lc header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.lc h3{margin:0;font:600 15px var(--sans)}
+.lc .tag{font:600 10.5px var(--mono);letter-spacing:.06em;padding:2px 8px;border-radius:999px;background:var(--up-bg);color:var(--up)}
+.lc .big{font:500 30px/1.1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin:10px 0 2px;overflow-wrap:anywhere}
+.lc .big.g{color:var(--up)}.lc .big.l{color:var(--dn)}.lc .big.z{color:var(--ink)}
+.lc .sub{font-size:12px;color:var(--mute)}
+.lc dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;margin:12px 0 0;font-size:13px}
+.lc dt{color:var(--mute);min-width:0}.lc dd{margin:0;text-align:right;font:13px var(--mono);font-variant-numeric:tabular-nums}
+.lvmsg{padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.lvwarn{margin:12px 16px 0;padding:10px 12px;border:1px solid rgba(244,188,79,.4);background:var(--amb-bg);border-radius:8px;font-size:13px}
+.lvbad{margin:12px 16px 0;padding:10px 12px;border:1px solid rgba(255,107,107,.45);background:var(--dn-bg);border-radius:8px;font-size:13px}
+.lvwarn b{color:var(--amb)}.lvbad b{color:var(--dn)}
+.lvclosed{margin:0;padding:0 16px 14px;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:13px}
 /* chiffres */
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-width:0}
@@ -201,6 +217,7 @@ footer{padding:6px 20px 28px;color:var(--mute);font-size:12px}
    <a href="#apercu" data-n="apercu" aria-current="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Vue d’ensemble</a>
    <a href="#marches" data-n="marches"><svg viewBox="0 0 24 24"><path d="M3 17l5-6 4 3 8-9"/><path d="M15 5h5v5"/></svg>Marchés</a>
    <a href="#solde" data-n="solde"><svg viewBox="0 0 24 24"><path d="M4 20V4"/><path d="M4 20h16"/><path d="M8 15l4-4 3 2 5-6"/></svg>Solde</a>
+   <a href="#live" data-n="live"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>Position en direct</a>
    <a href="#positions" data-n="positions"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 10v10"/></svg>Positions</a>
    <a href="#journal" data-n="journal"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Journal<b id="nj"></b></a>
    <a href="#risque" data-n="risque"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Risque</a>
@@ -213,6 +230,7 @@ footer{padding:6px 20px 28px;color:var(--mute);font-size:12px}
    <span class="pill amb"><i></i>PAPER TRADING · SIMULATION</span>
    <span class="pill" id="p-agent"><i></i><span>Agent : pas de journal</span></span>
    <span class="pill" id="p-mode"><i></i><span>Mode : inconnu</span></span>
+   <span class="pill" id="p-live" role="button" tabindex="0" title="Ouvrir la position en direct" style="cursor:pointer"><i></i><span>Position : lecture…</span></span>
    <span class="sp"></span>
    <span class="clock" id="clock" aria-label="Heure de Paris"></span>
    <button class="btn pri" id="imp">Importer le journal</button>
@@ -246,9 +264,12 @@ footer{padding:6px 20px 28px;color:var(--mute);font-size:12px}
      <div class="panel"><div class="ph"><span class="cap">Signaux, ordres et refus</span></div><div class="dec" id="dec"></div></div>
     </div></section>
 
+   <section class="sec" id="live"><div class="sh"><h2>Position en direct</h2><span class="small" id="lv-sub"></span></div>
+    <div class="panel" id="lv"><div class="lvmsg small">Lecture de la position…</div></div></section>
+
    <section class="sec" id="positions"><div class="sh"><h2>Positions et ordres</h2></div>
     <div class="panel"><div class="scroll"><table><thead><tr><th>Actif</th><th>Sens</th><th>Qté</th><th>Entrée</th><th>Statut</th></tr></thead><tbody id="pos"></tbody></table></div>
-    <div class="pb small" style="border-top:1px solid var(--line)">Lu dans le journal de l’agent. L’état réel d’une position se vérifie chez Capital.com.</div></div></section>
+    <div class="pb small" style="border-top:1px solid var(--line)">Lu dans le journal de l’agent. La position ouverte en ce moment est dans « Position en direct » ci-dessus ; son état réel se vérifie chez Capital.com.</div></div></section>
 
    <section class="sec" id="journal"><div class="sh"><h2>Journal de l’agent</h2><span class="small" id="j-sub"></span></div>
     <div class="panel"><div class="filters"><select id="fa" aria-label="Filtrer par marché"><option value="">Tous les marchés</option></select><select id="ft" aria-label="Filtrer par type"><option value="">Tous les types</option></select><input type="date" id="fd" aria-label="Filtrer par date"><label class="small" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="fp"> inclure les passages</label></div><div class="feed" id="feed"></div><div class="pb" id="more" hidden><button class="btn" id="morebtn">Afficher plus</button></div></div></section>
@@ -271,7 +292,7 @@ footer{padding:6px 20px 28px;color:var(--mute);font-size:12px}
      </ul></div>
    </section>
   </main>
-  <footer>Graphique : widget gratuit de <a href="https://www.tradingview.com/" rel="noopener" target="_blank">TradingView</a>. Cette page lit un journal et ne peut passer aucun ordre. Heure : Europe/Paris.</footer>
+  <footer>Graphique : widget gratuit de <a href="https://www.tradingview.com/" rel="noopener" target="_blank">TradingView</a>. Cette page lit un journal et un fichier de position publié par un programme en lecture seule : elle ne peut passer aucun ordre. Heure : Europe/Paris.</footer>
  </div>
 </div>
 
@@ -541,6 +562,53 @@ $("morebtn").onclick=()=>{FEEDN+=200;feed()};
 
 /* menu : section active */
 
+
+/* ---- position en direct : fichier publié par suivi.py (lecture seule), relu chaque minute ---- */
+const LIVE_URL="https://hugoromanpro.github.io/qg-agents/position.json";
+let LV=null,LVERR=null,LVAT=null;
+const dur=ms=>{const m=Math.max(0,Math.round(ms/60000));if(m<60)return m+" min";const h=Math.floor(m/60);if(h<24)return h+" h "+String(m%60).padStart(2,"0");return Math.floor(h/24)+" j "+(h%24)+" h"};
+const sg=n=>(n>0?"+":n<0?"−":"")+fe(Math.abs(n))+" €";
+async function chargerLive(){
+ try{const r=await fetch(LIVE_URL+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error(r.status===404?"fichier pas encore publié (404)":"réponse "+r.status);LV=await r.json();LVERR=null;LVAT=new Date()}
+ catch(e){LVERR=e&&e.message?e.message:String(e)}
+ renderLive()}
+function renderLive(){
+ const box=$("lv"),pl=$("p-live"),sub=$("lv-sub"),now=Date.now();
+ const pill=(c,t)=>{pl.className="pill "+c;pl.lastElementChild.textContent=t};
+ if(!LV){
+  pill(LVERR?"bad":"","Position : "+(LVERR?"illisible":"lecture…"));sub.textContent="";
+  box.innerHTML=LVERR?`<div class="lvbad"><b>Position en direct indisponible.</b> ${esc(LVERR)}. Le journal ci-dessous reste valable ; l’état réel se vérifie chez Capital.com.</div><div class="lvmsg small">Le fichier est publié par le contrôle horaire et après chaque passage du bot. Tant qu’il n’existe pas, rien n’est affiché ici.</div>`:`<div class="lvmsg small">Lecture de la position…</div>`;return}
+ const maj=new Date(LV.maj),ageMin=(now-maj)/60000,P=LV.positions||[],ok=LV.lecture_ok!==false,perime=LV.positions_perimees===true;
+ const limite=P.length?150:240,vieux=!(ageMin<=limite);
+ sub.textContent="lu à "+hh(maj)+" ("+fmt(maj).split(" ")[0]+") · il y a "+dur(now-maj);
+ let html="";
+ if(LVERR)html+=`<div class="lvwarn"><b>Dernière relecture impossible.</b> ${esc(LVERR)}. Ce qui est affiché date de ${esc(dur(now-maj))}.</div>`;
+ if(!ok)html+=`<div class="lvbad"><b>La dernière lecture chez Capital.com a échoué.</b> ${esc(LV.erreur||"raison inconnue")}.${perime&&P.length?" Les positions ci-dessous sont les dernières connues, elles peuvent être fausses.":""}</div>`;
+ if(ok&&vieux)html+=`<div class="lvwarn"><b>Données périmées.</b> Dernière lecture il y a ${esc(dur(now-maj))} : le contrôle horaire ou le bot ne tourne peut-être plus. Regarde le QG.</div>`;
+ if(!P.length){html+=`<div class="lvmsg"><b>Aucune position ouverte${ok?"":" connue"}.</b><span class="small">Le bot n’a pas de position en ce moment. Dernière lecture à ${hh(maj)}.</span></div>`}
+ else{html+=`<div class="lv">`+P.map(p=>{
+   const g=p.gain_eur_estime,gc=g==null?"z":g>0?"g":g<0?"l":"z",as=p.resultat_au_stop_eur;
+   const horsStop=as==null?"—":(as<0?"perte "+fe(-as)+" €":"gain assuré "+fe(as)+" €");
+   const o=p.ouverte_le?new Date(p.ouverte_le):null;
+   return `<article class="lc"><header><h3>${esc(p.marche)} · ${p.sens==="SELL"?"Vente":"Achat"}</h3><span class="tag">${perime?"DERNIÈRE LECTURE":"OUVERTE"}</span></header>
+   <div class="big ${gc}">${g==null?"—":sg(g)}</div><div class="sub">${g==null?"gain ou perte inconnu":g>0?"gain estimé":g<0?"perte estimée":"à l’équilibre"} · estimation au dernier prix lu</div>
+   <dl><dt>Prix d’entrée</dt><dd>${fn(p.entree)}</dd>
+   <dt>Dernier prix lu</dt><dd>${p.prix_actuel==null?"—":fn(p.prix_actuel)}</dd>
+   <dt>Quantité</dt><dd>${esc(String(p.taille))}${p.valeur_eur==null?"":" · "+fe(p.valeur_eur)+" €"}</dd>
+   <dt>Stop ${p.stop_garanti?"garanti":"(non garanti !)"}</dt><dd>${p.stop==null?"AUCUN":fn(p.stop)}</dd>
+   <dt>Si le stop saute</dt><dd>${esc(horsStop)}</dd>
+   <dt>Distance au stop</dt><dd>${p.distance_stop_pct==null?"—":fn(p.distance_stop_pct)+" %"}</dd>
+   <dt>Ouverte depuis</dt><dd>${o&&!isNaN(o)?esc(dur(now-o))+" · "+fmt(o):"—"}</dd></dl></article>`}).join("")+`</div>`}
+ const F=LV.fermees||[];
+ if(F.length)html+=`<div class="pb small" style="border-top:1px solid var(--line);padding-bottom:6px">Récemment disparues des positions ouvertes</div><ul class="lvclosed">`+F.map(f=>`<li><b>${esc(f.marche)} · ${f.sens==="SELL"?"Vente":"Achat"}</b> — dernier gain estimé ${f.dernier_gain_eur_estime==null?"inconnu":esc(sg(f.dernier_gain_eur_estime))}, vue fermée à ${f.vue_fermee_le?esc(hh(new Date(f.vue_fermee_le))):"?"}. <span class="small">${esc(f.note||"")}</span></li>`).join("")+`</ul>`;
+ html+=`<div class="pb small" style="border-top:1px solid var(--line)">Source : ${esc(LV.source||"programme de suivi")}. Le gain affiché est une <b>estimation</b> au dernier prix lu, pas le résultat chez Capital.com. Mise à jour après chaque passage du bot et chaque heure ; ce n’est pas du temps réel à la seconde.</div>`;
+ box.innerHTML=html;
+ if(!ok)pill("bad","Position : lecture échouée");
+ else if(vieux)pill("warn","Position : données périmées");
+ else if(!P.length)pill("ok","Aucune position ouverte");
+ else{const t=P.reduce((a,p)=>a+(p.gain_eur_estime||0),0);pill("ok",P.length+" position"+(P.length>1?"s":"")+" · "+sg(t))}}
+$("p-live").onclick=()=>go("live");$("p-live").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go("live")}};
+chargerLive();setInterval(chargerLive,60000);
 
 const tick=()=>{$("clock").textContent=new Date().toLocaleString("fr-FR",{timeZone:"Europe/Paris",weekday:"short",hour:"2-digit",minute:"2-digit"})+" · Paris"};tick();setInterval(tick,30000);
 setInterval(()=>{if(R){const s=statusAgent(R.last),pa=$("p-agent");pa.className="pill "+s[0];pa.lastElementChild.textContent=s[1]}},60000);
